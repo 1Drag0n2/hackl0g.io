@@ -17,7 +17,6 @@
 **HackL0g.io** es mi blog personal de ciberseguridad. Aquí documento lo que voy aprendiendo mientras resuelvo máquinas, analizo noticias del sector y pruebo herramientas de pentesting. Tambien me gusta aprender Python🐉
 
 
-
 ## 📂 Qué vas a encontrar
 
 | Sección | Contenido |
@@ -33,16 +32,7 @@
 
 👉 **[https://1drag0n2.github.io/hackl0g.io](https://1drag0n2.github.io/hackl0g.io)**
 
-## 🧱 Stack
-
-- **Framework:** [Astro](https://astro.build) 5.x
-- **Estilos:** CSS puro, tema oscuro
-- **Contenido:** Markdown con content collections
-- **Hosting:** GitHub Pages (sin servicios externos)
-- **Seguridad:** CSP estricta, sin JavaScript de terceros, sin fuentes externas
-
 ## ✍️ Añadir contenido
-
 
 ```markdown
 ---
