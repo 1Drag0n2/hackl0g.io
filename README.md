@@ -2,7 +2,6 @@
 
 # ⚡ HackL0g.io
 
-**Bitácora de ciberseguridad: write-ups de máquinas, noticias comentadas y guías de hacking ético.**
 
 [![🌐 Blog](https://img.shields.io/badge/🌐_Blog-1drag0n2.github.io-000000?style=for-the-badge&logo=githubpages&logoColor=white)](https://1drag0n2.github.io/hackl0g.io)
 [![Astro](https://img.shields.io/badge/Astro-5.x-FF5D01?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build)
