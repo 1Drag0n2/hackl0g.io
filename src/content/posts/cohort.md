@@ -1,5 +1,5 @@
 ---
-title: "HTB Cohort — Write-up (Web / Easy)"
+title: "Cohort"
 description: "Step-by-step resolution of the Cohort machine on Hack The Box: SSRF filter bypass, pre-auth RCE in Marimo (CVE-2026-39987), and privilege escalation via PackageKit (CVE-2026-41651)."
 date: 2026-12-26
 section: writeups
