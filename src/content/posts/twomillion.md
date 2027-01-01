@@ -7,75 +7,6 @@ section: writeups
 tags: [htb, twomillion, linux, web, rce, privilege-escalation, cve-2023-0386]
 ---
 
-# TwoMillion
-
-![HTB](https://img.shields.io/badge/Hack%20The%20Box-TwoMillion-red?style=for-the-badge&logo=hackthebox&logoColor=white)
-![Linux](https://img.shields.io/badge/OS-Linux-blue?style=for-the-badge&logo=linux&logoColor=white)
-![Difficulty](https://img.shields.io/badge/Difficulty-Easy-green?style=for-the-badge)
-![Category](https://img.shields.io/badge/Category-Web%20%7C%20Privilege%20Escalation-orange?style=for-the-badge)
-
-> **Máquina:** TwoMillion  
-> **Plataforma:** Hack The Box  
-> **IP:** `10.129.229.66`  
-> **Sistema:** Linux (Ubuntu 22.04)  
-> **Dificultad:** Easy  
-> **Fecha:** 26/12/2026
-
----
-
-## Índice
-
-1. [Resumen ejecutivo](#resumen-ejecutivo)
-2. [Reconocimiento](#reconocimiento)
-3. [Enumeración web y obtención del código de invitación](#enumeración-web-y-obtención-del-código-de-invitación)
-4. [Registro de usuario y escalada a administrador](#registro-de-usuario-y-escalada-a-administrador)
-5. [Ejecución remota de comandos (RCE)](#ejecución-remota-de-comandos-rce)
-6. [Credenciales en `.env` y flag de usuario](#credenciales-en-env-y-flag-de-usuario)
-7. [Escalada de privilegios — CVE-2023-0386 (OverlayFS/FUSE)](#escalada-de-privilegios--cve-2023-0386-overlayfsfuse)
-8. [Flags](#flags)
-9. [Lecciones aprendidas y remediación](#lecciones-aprendidas-y-remediación)
-10. [Referencias](#referencias)
-
----
-
-## Resumen ejecutivo
-
-**TwoMillion** simula la antigua plataforma de Hack The Box. El camino de compromiso es una cadena de vulnerabilidades web que termina en ejecución de comandos como `www-data`, seguida de una escalada local mediante **CVE-2023-0386** (fallo de permisos en OverlayFS con FUSE).
-
-Cadena de ataque:
-
-```text
-Enumeración de la API
-        │
-        ▼
-Generar invite code (ROT13 + Base64)
-        │
-        ▼
-Registro + Login
-        │
-        ▼
-Mass Assignment → is_admin = 1
-        │
-        ▼
-Command Injection en la generación de VPN → RCE (www-data)
-        │
-        ▼
-Credenciales en .env → su admin → user.txt
-        │
-        ▼
-CVE-2023-0386 OverlayFS/FUSE → root → root.txt
-```
-
-| Fase | Técnica | Resultado |
-|------|---------|-----------|
-| Reconocimiento | `nmap`, virtual host `2million.htb` | Puertos 22 y 80 |
-| API | Análisis de JS ofuscado + ROT13 | Invite code válido |
-| Web | Mass Assignment en `/api/v1/admin/settings/update` | Usuario administrador |
-| RCE | Command Injection en `/api/v1/admin/vpn/generate` | Shell como `www-data` |
-| User | Credenciales de BD en `.env` | Acceso como `admin` |
-| Root | CVE-2023-0386 (OverlayFS/FUSE) | Shell como `root` |
-
----
 
 ## Reconocimiento
 
@@ -295,10 +226,10 @@ echo 'SuperDuperPass123' | su admin -c 'id; cat /home/admin/user.txt'
 
 ```text
 uid=1000(admin) gid=1000(admin) groups=1000(admin)
-91e296178ae549b24bc5dfa5f5e3b385
+91e296...
 ```
 
-> 🚩 **User flag:** `91e296178ae549b24bc5dfa5f5e3b385`
+> 🚩 **User flag:** `91e296...`
 
 ---
 
@@ -406,10 +337,10 @@ ls -la /tmp/root.txt /tmp/rootbash
 
 ```text
 uid=33(www-data) gid=33(www-data) euid=0(root) groups=33(www-data)
-d326dca8210b77c33be189bce60861ed
+d326d...
 ```
 
-> 🚩 **Root flag:** `d326dca8210b77c33be189bce60861ed`
+> 🚩 **Root flag:** `d326d...`
 
 ---
 
@@ -417,8 +348,8 @@ d326dca8210b77c33be189bce60861ed
 
 | Flag | Valor |
 |------|-------|
-| **User** | `91e296178ae549b24bc5dfa5f5e3b385` |
-| **Root** | `d326dca8210b77c33be189bce60861ed` |
+| **User** | `91e29...` |
+| **Root** | `d326d...` |
 
 ---
 
@@ -433,14 +364,6 @@ d326dca8210b77c33be189bce60861ed
 | 5 | Credenciales en `.env` reutilizadas | Acceso a usuario `admin` | Secretos fuera del repositorio, contraseñas únicas y gestor de secretos |
 | 6 | Kernel vulnerable a CVE-2023-0386 | Escalada a `root` | Actualizar el kernel y restringir user namespaces/FUSE |
 
-### Buenas prácticas defensivas
-
-- **Nunca** confiar en datos controlados por el usuario para campos sensibles como `is_admin`, `role` o `id`.
-- Usar **listas blancas** en operaciones de actualización masiva (`$fillable` en Laravel).
-- Evitar pasar entradas del usuario a `shell_exec`, `system`, `exec`, etc. Si es imprescindible, usar `escapeshellarg()` y validación estricta.
-- Mantener el sistema operativo y el kernel actualizados; CVE-2023-0386 afecta a kernels Linux anteriores a la corrección de 2023.
-- Restringir la creación de *user namespaces* si no son necesarios (`kernel.unprivileged_userns_clone=0` / políticas de AppArmor).
-- Supervisar y registrar el acceso a endpoints de administración.
 
 ---
 
@@ -454,4 +377,3 @@ d326dca8210b77c33be189bce60861ed
 
 ---
 
-> **Disclaimer:** Este writeup se ha realizado en un entorno de laboratorio autorizado de Hack The Box con fines educativos. No utilices estas técnicas en sistemas sin autorización explícita.
